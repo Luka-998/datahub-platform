@@ -35,7 +35,7 @@ and automated data processing pipelines.
 
 ## Project Preview
 
-![DataHub ML Homepage] ![alt text](image.png)
+![DataHub ML Homepage] ![alt text](image-1.png)
 
 ## Project Structure
 
