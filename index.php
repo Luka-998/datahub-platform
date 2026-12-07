@@ -1,44 +1,26 @@
 
 <?php
+    error_reporting(E_ALL);
+    ini_set('display_errors', 1);
+
     include_once __DIR__ . '/config/db.php';
+    #include __DIR__ . '/components/dataset_card.php';
 
-    // Dataset names for search suggestions
-    $sql = "SELECT dataset_name FROM dataset ORDER BY dataset_name ASC";
-    $stmt = $databaseConnection->query($sql);
-    $datasets = $stmt->fetchAll(PDO::FETCH_COLUMN);
+    // function returns popular datasets
+    require_once __DIR__ . '/db_helper/db_popularDatasets.php';
+    $popularDatasets = getPopularDatasets($databaseConnection);
 
-    // Total number of datasets
-    $sql1 = "SELECT COUNT(*) FROM dataset";
-    $stmt1 = $databaseConnection->query($sql1);
-    $count = $stmt1->fetchColumn();
+    //function returns all datasets for the search bar drop menu
+    require_once __DIR__ . '/db_helper/db_allDatasets.php';
+    $allDatasets = getDatasets($databaseConnection);
 
-    // popular datasets
-    $sql2 = " SELECT
-                    dataset.dataset_name,
-                    dataset.num_features,
-                    dataset.num_instances,
-                    dataset.description,
-                    download.dataset_id,
-                    image.image_path,
-                    type.type_name,
-                    COUNT(*) as total
-              FROM dataset
-              INNER JOIN download ON dataset.dataset_id = download.dataset_id
-              INNER JOIN image on dataset.image_id = image.image_id
-              INNER JOIN dataset_type ON dataset.dataset_id = dataset_type.dataset_id
-              INNER JOIN type ON dataset_type.type_id = type.type_id
-              GROUP BY dataset_name
-              HAVING total > 1
-            
-              ORDER BY total desc
-              LIMIT 5";
-
-            
-    $stmtn2 = $databaseConnection ->query($sql2);
-    $info = $stmtn2->fetchAll(PDO::FETCH_ASSOC);
-
-
+    //function returns dataset total dataset count
+    require_once __DIR__ . '/db_helper/db_countDatasets.php';
+    $count = getDatasetCount($databaseConnection);
     
+    //this func. returns new datasets, that are recently uplodaded
+    require_once __DIR__ . '/db_helper/db_newDatasets.php';
+    $newDatasets = getNewDatasets($databaseConnection);
 ?>
 
 <!DOCTYPE html>
@@ -47,7 +29,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DataHub ML</title>
-    <link rel="stylesheet" href="/WebApp/assets/style.css?v=2">
+    <link rel="stylesheet" href="/WebApp/assets/style.css?v=2 ">
 </head>
 
 <body>
@@ -74,7 +56,7 @@
             <ul class="menu-horizontal">
 
                 <li class="menu-horizontal-hover">
-                    <a href="/WebApp/search.php" class="a1">
+                    <a href="/WebApp/datasets.php" class="a1">
                         Datasets
                     </a>
                 </li>
@@ -113,8 +95,8 @@
                 >
 
                 <datalist id="dataset-list">
-                    <?php foreach ($datasets as $data): ?>
-                        <option value="<?= htmlspecialchars($data, ENT_QUOTES, 'UTF-8') ?>">
+                    <?php foreach ($allDatasets as $all): ?>
+                        <option value="<?=htmlspecialchars($all['dataset_name'],ENT_QUOTES,"UTF-8")?>">
                     <?php endforeach; ?>
                 </datalist>
 
@@ -126,7 +108,6 @@
         </div>
 
     </header>
-
     <!-- MAIN CONTENT -->
     <main class="main-class">
 
@@ -141,7 +122,7 @@
 
                 <p class="p1">
                     We currently have
-                    <b><?= (int) $count ?></b>
+                    <b><?= $count ?></b>
                     datasets as a service to the Machine Learning community.
                 </p>
 
@@ -171,71 +152,10 @@
 
                     <div class="dataset-list flex-column">
                         <!-- SINGLE DATASET CARD -->
-                        <article class="dataset-card">
-                            <?php foreach ($info as $inf): ?>
-                                <?= htmlspecialchars($inf['dataset_name']);?>
-                            <!-- DATASET IMAGE -->
-                            <div class="dataset-card-avatar">
-                                <img
-                                    class="dataset-card-image"
-                                    src=<?= htmlspecialchars($inf['image_path']);?>
-                                    alt=""
-
-                                >
-                            </div>
-
-                            <!-- DATASET INFORMATION -->
-                            <div class="dataset-card-content">
-
-                                <h3 class="dataset-card-name">
-                                    <?php htmlspecialchars($inf['dataset_name']);?>
-                                </h3>
-
-                                <p class="dataset-card-description">
-                                    <?= htmlspecialchars($inf['description']);?>
-                                </p>
-
-                                <!-- DATASET METADATA -->
-                                <div class="dataset-card-meta">
-                                
-                                    <span class="dataset-card-type">
-                                        <img
-                                            src= "/WebApp/assets/search-svgrepo-com.svg"
-                                            class="dataset-card-type-icon"
-                                            alt=""
-                                            width='35px'
-                                            height='35px'
-                                        >
-                                        <?= htmlspecialchars($inf['type_name']);?>
-                                        
-                                    </span>
-
-                                    <span class="dataset-card-instances">
-                                        <img 
-                                            src="/WebApp/assets/rows-svgrepo-com.svg"
-                                            class = "dataset-card-type-icon"
-                                            width='75px'
-                                            height='75px'
-                                        >
-                                        <?= htmlspecialchars($inf['num_instances']) . " instances";?>
-                                    </span>
-
-                                    <span class="dataset-card-features">
-                                        <img 
-                                            src = "/WebApp/assets/columns-svgrepo-com.svg"
-                                            class = "dataset-card-type-icon"
-                                            width='75px'
-                                            height='75px'
-                                        >
-                                        <?= htmlspecialchars($inf['num_features']) . " features";?>
-                                    </span>
-
-                                </div>
-
-                            </div>
+                        <?php foreach($popularDatasets as $dataset): ?>
+                            <?php include __DIR__ . '/components/dataset_card.php';?>
                         <?php endforeach; ?>
-                        </article>
-                        
+                        <p class='plast'>SEE MORE POPULAR DATASETS</p>
                         <!-- END DATASET CARD -->
                     </div>
 
@@ -243,17 +163,18 @@
 
                 <!-- NEW DATASETS -->
                 <section class="dataset-section added-column">
-
                     <h2 class="desc">New Datasets</h2>
                     <div class="divider"></div>
-
-                    <div class="dataset-list flex-column">
-
-                        
-
+                        <div class="dataset-list flex-column">
+                            <?php foreach($newDatasets as $dataset): ?>
+                                <?php include __DIR__. '/components/dataset_card.php';?>
+                            <?php endforeach; ?>
+                            <p class='plast'>SEE MORE NEW DATASETS</p>
+                        </div>
                     </div>
 
                 </section>
+
 
             </div>
 
