@@ -39,11 +39,9 @@
                 <div class ="sort-buttons">
                     <button type="button" class="dropdown-btn">Sort by</button>
                         <div class="dropdown-menu">
-                            <ul>
-                                <a href="/WebApp/datasets/php">This</a>
-                            </ul>
                 <?php foreach ($allDatasets as $data): ?>
                     <div><?= htmlspecialchars($data['dataset_name'], ENT_QUOTES, 'UTF-8') ?></div>
                 <?php endforeach; ?>
             </div>
+        <script src="/WebApp/assets/js/logo.js"></script>
         </div>
