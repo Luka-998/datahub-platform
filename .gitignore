@@ -2,5 +2,6 @@ config/db.php
 .env
 datasets/
 db_helper/
-assets/
+assets/*
+!assets/**/*.js
 *.png
