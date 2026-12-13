@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DataHub ML</title>
-    <link rel="stylesheet" href="/WebApp/assets/style.css?v=3">
+    <link rel="stylesheet" href="/WebApp/assets/style.css?v=4">
 </head>
 
 <body>
@@ -18,6 +18,7 @@
                     class="img1"
                     alt="DataHub ML logo"
                 >
+            <script src="/WebApp/assets/js/logo.js"></script>
             </a>
             <div class="brand-text">
                 <h1>DataHub ML</h1>
@@ -46,8 +47,10 @@
                         About me
                     </a>
                 </li>
+                
 
             </ul>
+        <script async src="/WebApp/assets/js/buttons.js"></script>
         </nav>
 
         <!-- SEARCH -->
