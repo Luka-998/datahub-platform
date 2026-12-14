@@ -33,15 +33,7 @@
                 </section>
             </nav>
 
-            <div class="datasets-list">
-                <div class = "header">     
-                    <h2>Browse Datasets</h2>
-                <div class ="sort-buttons">
-                    <button type="button" class="dropdown-btn">Sort by</button>
-                        <div class="dropdown-menu">
-                <?php foreach ($allDatasets as $data): ?>
-                    <div><?= htmlspecialchars($data['dataset_name'], ENT_QUOTES, 'UTF-8') ?></div>
-                <?php endforeach; ?>
-            </div>
+            <div class="dataset-and-filter-box">
+                
         <script src="/WebApp/assets/js/logo.js"></script>
         </div>
